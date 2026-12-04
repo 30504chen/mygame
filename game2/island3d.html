@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>海島 3D — 島上生活</title>
 <meta name="description" content="釣魚、料理、採集、礦坑與島上生活的 3D 休閒遊戲。">
 <meta name="theme-color" content="#2b5b6d">
@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="海島3D">
 <link rel="stylesheet" href="./css/style.css">
+<link rel="stylesheet" href="./css/touch.css">
 </head>
 <body>
 <div id="scene"><div id="stars"></div></div>
@@ -23,11 +24,14 @@
 <div id="areaTag"></div>
 <div id="vignette"></div>
 <div id="hud">
-  <b>海島生活</b><br>
-  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 走動　連按兩下 跑<br>
-  <kbd>Space</kbd>／左鍵 拋竿、拉竿<br>
-  <kbd>E</kbd> 互動／採集／交易（小屋門口可進入）　蚯蚓 <span id="bait">10</span><br>
-  <kbd>I</kbd> 背包　<kbd>B</kbd> 圖鑑　<kbd>M</kbd> 音效
+  <b>海島生活</b>
+  <div id="hudHelp">
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 走動　連按兩下 跑<br>
+    <kbd>Space</kbd>／左鍵 拋竿、拉竿<br>
+    <kbd>E</kbd> 互動／採集／交易（小屋門口可進入）　蚯蚓 <span id="bait">10</span><br>
+    <kbd>I</kbd> 背包　<kbd>B</kbd> 圖鑑　<kbd>M</kbd> 音效
+  </div>
+  <div id="hudTouchHelp">左下搖桿 · 右下按鈕</div>
   <div id="hudbag">金幣 <span id="hudGold">0</span>　💎 鑽石 <span id="hudDiamond">0</span></div>
   <div id="satwrap"><span>飽食</span><div id="satbar"><i id="satfill"></i></div></div>
   <div id="buffrow"></div>
@@ -172,5 +176,6 @@ window.addEventListener('error', function (e) {
 <script src="./js/core/save.js"></script>
 <script src="./js/main.js"></script>
 <script src="./js/pwa.js"></script>
+<script src="./js/touch.js"></script>
 </body>
 </html>

@@ -85,11 +85,18 @@ function tick() {
       if (keys['KeyS'] || keys['ArrowDown']) iz -= 1;
       if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
       if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+      /* 手機虛擬搖桿：和鍵盤共用同一套移動與跑步判斷 */
+      const ti = window.__touchInput;
+      if (ti) {
+        ix += ti.x || 0;
+        iz += ti.y || 0;
+      }
     }
 
     const moving = (ix !== 0 || iz !== 0);
     if (moving && (fish.state === 'waiting' || fish.state === 'biting')) endFishing('收竿。');
-    const run = _doubleTapRun && !!_runKey && !!keys[_runKey];
+    const run = (window.__touchInput && window.__touchInput.run) ||
+      (_doubleTapRun && !!_runKey && !!keys[_runKey]);
     const speed = (run ? 7.2 : 4.2) * moveMul();
 
     if (moving) {

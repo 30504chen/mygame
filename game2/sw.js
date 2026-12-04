@@ -1,6 +1,6 @@
 /* sw.js — 海島 3D PWA Service Worker
    更新檔案內容後，請把 VERSION 加一，讓舊快取自動淘汰。 */
-const VERSION = 'island3d-pwa-v1';
+const VERSION = 'island3d-pwa-v2';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -8,7 +8,9 @@ const APP_SHELL = [
   './island3d.html',
   './manifest.json',
   './css/style.css',
+  './css/touch.css',
   './js/pwa.js',
+  './js/touch.js',
   './lib/three.min.js',
   './lib/GLTFLoader.js',
   './js/core/scene.js',

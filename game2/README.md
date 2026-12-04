@@ -75,15 +75,19 @@ https://<你的帳號>.github.io/<repo>/island3d.html
 
 ## 操作
 
-| 按鍵 | 功能 |
-|---|---|
-| WASD | 移動 |
-| E | 互動（釣魚／砍樹／開倉庫…） |
-| Space | 跳躍 |
-| I | 背包 |
-| B | 圖鑒 |
-| M | 靜音 |
-| Shift | 跑 |
+| 鍵盤 | 手機觸控 | 功能 |
+|---|---|---|
+| WASD／方向鍵 | 左下虛擬搖桿 | 移動 |
+| 連按兩下方向鍵 | 搖桿推到底 | 跑步 |
+| Space／左鍵 | 右下「動作」 | 拋竿、拉竿 |
+| E | 「互動」 | 互動／採集／交易／關閉面板 |
+| I | 「背包」 | 背包 |
+| B | 「圖鑑」 | 圖鑑 |
+| M | 「音效」 | 靜音切換 |
+| Escape | 「✕」或面板外 | 關閉面板 |
+
+手機觸控裝置會自動顯示虛擬控制項；桌機仍使用原本的鍵盤操作，兩者可同時存在。
+面板開啟時，點面板外的遮罩或畫面上方的「✕」即可關閉。
 
 ## 測試與除錯參數（網址加在 `island3d.html` 後面）
 
@@ -93,6 +97,8 @@ https://<你的帳號>.github.io/<repo>/island3d.html
 - `?t=0.35` 指定時間（0=清晨…0.9=夜晚）
 - `?daylen=60` 改變一天的長度（預設 120 秒）
 - `?low=1` 低畫質模式（1x 像素比、512 陰影）
+- `?touch=1` 強制顯示手機虛擬控制項（桌機測試用）
+- `?touch=0` 隱藏手機虛擬控制項
 
 ## 專案結構
 
@@ -101,12 +107,13 @@ island3d.html        入口
 manifest.json         PWA App 設定
 sw.js                 Service Worker（離線快取）
 icons/                PWA／Apple Touch 圖示
-css/                  樣式
+css/                  樣式（style.css、touch.css）
 js/core/              場景、世界、存檔
 js/actors/            角色、商人、自然素材
 js/mine/              礦坑場景、挖掘邏輯
 js/sim/               時間、釣魚、背包、採集、料理、合成、任務
 js/pwa.js             PWA 註冊與安裝提示
+js/touch.js           手機虛擬搖桿與動作按鈕
 lib/                  three.js（UMD）＋ GLTFLoader
 assets/               模型（GLB/GLTF）與貼圖
 serve.ps1             本機靜態伺服器
