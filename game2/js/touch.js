@@ -53,13 +53,15 @@
     '<div id="touchStick" class="touch-stick" role="group" aria-label="移動搖桿">',
     '  <div class="touch-stick-ring"></div>',
     '  <div class="touch-stick-knob"></div>',
-    '  <span class="touch-stick-label">移動 · 推到底跑</span>',
     '</div>',
     '<div id="touchButtons" class="touch-buttons">',
-    '  <button type="button" class="touch-btn touch-btn-esc" data-code="Escape" aria-label="關閉面板">✕</button>',
-    '  <button type="button" class="touch-btn touch-btn-mute" data-code="KeyM" aria-label="音效開關">音效</button>',
-    '  <button type="button" class="touch-btn touch-btn-inv" data-code="KeyI" aria-label="背包">背包</button>',
-    '  <button type="button" class="touch-btn touch-btn-dex" data-code="KeyB" aria-label="圖鑑">圖鑑</button>',
+    '  <div id="touchQuickMenu" class="touch-quick-menu">',
+    '    <button type="button" class="touch-btn touch-btn-esc" data-code="Escape" aria-label="關閉面板">✕</button>',
+    '    <button type="button" class="touch-btn touch-btn-mute" data-code="KeyM" aria-label="音效開關">音效</button>',
+    '    <button type="button" class="touch-btn touch-btn-inv" data-code="KeyI" aria-label="背包">背包</button>',
+    '    <button type="button" class="touch-btn touch-btn-dex" data-code="KeyB" aria-label="圖鑑">圖鑑</button>',
+    '  </div>',
+    '  <button type="button" id="touchQuickToggle" class="touch-btn touch-btn-menu" aria-label="收納音效背包圖鑑選單" aria-expanded="true">▾</button>',
     '  <button type="button" class="touch-btn touch-btn-interact" data-code="KeyE" aria-label="互動">互動</button>',
     '  <button type="button" class="touch-btn touch-btn-action" data-code="Space" aria-label="動作／拋竿／收線">動作</button>',
     '</div>'
@@ -149,6 +151,7 @@
     (function (btn) {
       var pointerId = null;
       var code = btn.getAttribute('data-code');
+      if (!code) return;
 
       function down(e) {
         if (pointerId !== null) return;
@@ -187,6 +190,52 @@
   });
 
   window.addEventListener('blur', resetStick);
+
+  /* ---------- 右下四個鈕：可收納 ---------- */
+  var touchButtons = document.getElementById('touchButtons');
+  var quickToggle = document.getElementById('touchQuickToggle');
+  var QUICK_COLLAPSED_KEY = 'island3d.touch.quickCollapsed';
+  var shortQuery = window.matchMedia ? window.matchMedia('(max-height: 520px)') : null;
+  var quickCollapsed = false;
+  try {
+    var storedQuick = localStorage.getItem(QUICK_COLLAPSED_KEY);
+    /* 橫向／矮螢幕預設收納，讓提示與收穫卡有足夠垂直空間；玩家手動選過就尊重存檔。 */
+    quickCollapsed = storedQuick === null ? !!(shortQuery && shortQuery.matches) : storedQuick === '1';
+  } catch (e) {
+    quickCollapsed = !!(shortQuery && shortQuery.matches);
+  }
+
+  function syncQuickState() {
+    touchButtons.classList.toggle('quick-collapsed', quickCollapsed);
+    document.body.classList.toggle('touch-quick-collapsed', quickCollapsed);
+    quickToggle.textContent = quickCollapsed ? '☰' : '▾';
+    quickToggle.setAttribute('aria-expanded', quickCollapsed ? 'false' : 'true');
+    quickToggle.setAttribute('aria-label', quickCollapsed ? '展開音效、背包、圖鑑、關閉面板' : '收納音效、背包、圖鑑、關閉面板');
+    syncPromptHeight();
+  }
+
+  function toggleQuick(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    quickCollapsed = !quickCollapsed;
+    try { localStorage.setItem(QUICK_COLLAPSED_KEY, quickCollapsed ? '1' : '0'); } catch (e) {}
+    hapticTap();
+    syncQuickState();
+  }
+  quickToggle.addEventListener('pointerdown', toggleQuick);
+  quickToggle.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  function applyShortScreenDefault() {
+    var stored = null;
+    try { stored = localStorage.getItem(QUICK_COLLAPSED_KEY); } catch (e) {}
+    if (stored !== null) return;
+    quickCollapsed = !!(shortQuery && shortQuery.matches);
+    syncQuickState();
+  }
+  if (shortQuery) {
+    if (shortQuery.addEventListener) shortQuery.addEventListener('change', applyShortScreenDefault);
+    else if (shortQuery.addListener) shortQuery.addListener(applyShortScreenDefault);
+  }
+  window.addEventListener('resize', applyShortScreenDefault);
 
   /* ---------- 面板開啟時：遮罩 + 關閉鈕 ---------- */
   var panelBackdrop = document.createElement('div');
@@ -231,6 +280,23 @@
   }
   syncPanelState();
 
+  /* 提示高度會隨文字換行改變；收穫卡固定在提示上方，避免遮住提示。 */
+  var promptEl = document.getElementById('prompt');
+  function syncPromptHeight() {
+    if (!promptEl) return;
+    var h = Math.round(promptEl.getBoundingClientRect().height);
+    if (h > 0) document.body.style.setProperty('--touch-prompt-h', h + 'px');
+  }
+  window.addEventListener('resize', syncPromptHeight);
+  window.addEventListener('orientationchange', syncPromptHeight);
+  if (window.ResizeObserver) {
+    try {
+      new ResizeObserver(syncPromptHeight).observe(promptEl);
+    } catch (e) {}
+  }
+  syncPromptHeight();
+  syncQuickState();
+
   /* 任務面板自動排在 HUD 下方，避免不同螢幕高度或 buff 列出現時重疊。 */
   function syncQuestPosition() {
     var hud = document.getElementById('hud');
@@ -252,15 +318,22 @@
   window.__islandTouch = {
     input: input,
     reset: resetStick,
+    syncPromptHeight: syncPromptHeight,
     show: function () {
       document.body.classList.add('touch-ui');
+      syncQuickState();
       syncQuestPosition();
     },
     hide: function () {
       document.body.classList.remove('touch-ui');
+      document.body.classList.remove('touch-quick-collapsed');
       resetStick();
       var quests = document.getElementById('quests');
       if (quests) quests.style.top = '';
+    },
+    setQuick: function (collapsed) {
+      quickCollapsed = !!collapsed;
+      syncQuickState();
     }
   };
 })();

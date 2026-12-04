@@ -43,6 +43,7 @@ const DBG_MERGED = [];
 
 function scatter(sp, template) {
   const R = mkRng('island3d:' + sp.file);
+  const touchMode = document.body.classList.contains('touch-ui');
   let placed = 0, tries = 0;
   while (placed < sp.n && tries < sp.n * 80) {
     tries++;
@@ -76,9 +77,9 @@ function scatter(sp, template) {
     const isTree = sp.file.indexOf('CommonTree') === 0;
     o.traverse(m => {
       if (m.isMesh) {
-        /* 散布樹木不投射陰影，降低 draw cost */
+        /* 散布樹木不投射陰影，降低 draw cost；手機上也不接收陰影，避免樹葉佔滿畫面時 PCF 取樣過重。 */
         m.castShadow = isTree ? false : !!sp.avoid;
-        m.receiveShadow = true;
+        m.receiveShadow = isTree ? !touchMode : true;
       }
     });
     if (isTree) {

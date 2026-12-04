@@ -95,9 +95,11 @@ function tick() {
 
     const moving = (ix !== 0 || iz !== 0);
     if (moving && (fish.state === 'waiting' || fish.state === 'biting')) endFishing('收竿。');
-    const run = (window.__touchInput && window.__touchInput.run) ||
-      (_doubleTapRun && !!_runKey && !!keys[_runKey]);
-    const speed = (run ? 7.2 : 4.2) * moveMul();
+    const touchRun = !!(window.__touchInput && window.__touchInput.run);
+    const run = touchRun || (_doubleTapRun && !!_runKey && !!keys[_runKey]);
+    /* 手機搖桿跑步取走路 4.2 與原本跑步 7.2 的中間值；桌機鍵盤維持 7.2。 */
+    const runSpeed = touchRun ? 5.7 : 7.2;
+    const speed = (run ? runSpeed : 4.2) * moveMul();
 
     if (moving) {
       tmp.set(0, 0, 0)
@@ -126,7 +128,7 @@ function tick() {
 
     if (mixer) {
       if (!isDigging()) {
-        if (moving) { playAction(actWalk); if (actWalk) actWalk.timeScale = run ? 1.55 : 1.1; }
+        if (moving) { playAction(actWalk); if (actWalk) actWalk.timeScale = run ? (touchRun ? 1.35 : 1.55) : 1.1; }
         else playAction(actIdle);
       }
       mixer.update(dt);

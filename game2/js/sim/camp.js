@@ -648,10 +648,16 @@ const TREE_POS = [
 
 function buildChopTrees(proto, positions) {
   const posList = positions || TREE_POS;
+  /* 手機上樹葉是 alpha-tested 雙面材質；靠近時佔滿畫面，接陰影會讓 PCF 取樣變重。
+     桌機維持原本陰影，觸控模式只關閉樹木自身的投射／接收陰影。 */
+  const touchMode = document.body.classList.contains('touch-ui');
   posList.forEach(pos => {
     const g = proto.clone(true);
     g.traverse(o => {
-      if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+      if (o.isMesh) {
+        o.castShadow = !touchMode;
+        o.receiveShadow = !touchMode;
+      }
     });
     const x = pos[0], z = pos[1];
     const _p = registerPick({
@@ -1133,11 +1139,14 @@ function updatePickSpots(dt) {
     p.animScale += (target - p.animScale) * Math.min(1, dt * speed);
     if (p.animScale < 0.001) p.animScale = 0;
     if (p.animScale > 0.999) p.animScale = 1;
-    p.group.visible = p.animScale > 0.001;
-    p.group.scale.setScalar(Math.max(0.001, p.animScale));
+    const visible = p.animScale > 0.001;
+    if (p.group.visible !== visible) p.group.visible = visible;
+    const scale = Math.max(0.001, p.animScale);
+    if (Math.abs(p.group.scale.x - scale) > 0.0001) p.group.scale.setScalar(scale);
     /* 埋入土壤：縮小時往下沉 */
     const sink = (1 - p.animScale) * 0.55;
-    p.group.position.y = p.baseY - sink + (p.bob && p.animScale > 0.01 ? Math.sin(now * 1.5 + p.ph) * 0.035 * p.animScale : 0);
+    const py = p.baseY - sink + (p.bob && p.animScale > 0.01 ? Math.sin(now * 1.5 + p.ph) * 0.035 * p.animScale : 0);
+    if (Math.abs(p.group.position.y - py) > 0.0001) p.group.position.y = py;
   }
   const k = 0.90 + 0.09 * Math.sin(now * 8.4) + 0.05 * Math.sin(now * 15.7);
   campFlame.scale.set(1 + (1 - k) * 0.6, k, 1);

@@ -11,10 +11,20 @@ body.touch-ui {
   --touch-action: clamp(60px, 17vw, 80px);
   --touch-stick: clamp(96px, 26vw, 132px);
   --touch-gap: clamp(6px, 1.6vw, 10px);
+  --touch-bottom: max(16px, env(safe-area-inset-bottom));
+  --touch-toggle-h: 32px;
+  --touch-prompt-h: 34px;
+  --touch-prompt-bottom: calc(var(--touch-bottom) + var(--touch-btn) + var(--touch-btn) + var(--touch-action) + var(--touch-gap) + var(--touch-gap) + var(--touch-toggle-h) + var(--touch-gap) + 12px);
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+body.touch-ui.touch-quick-collapsed {
+  --touch-prompt-bottom: calc(var(--touch-bottom) + var(--touch-action) + var(--touch-toggle-h) + var(--touch-gap) + var(--touch-gap) + 12px);
+}
+
+/* 桌機不顯示觸控提示；手機版另外用 body.touch-ui 的規則隱藏。 */
+#hudTouchHelp { display: none; }
 
 body.touch-ui #load { z-index: 100; }
 body.touch-ui #scene,
@@ -30,38 +40,62 @@ body.touch-ui .panel .pbody {
   overscroll-behavior: contain;
 }
 
-/* HUD：手機上隱藏鍵盤說明，改成觸控提示 */
+/* HUD：手機只保留金幣／鑽石／飽食，標題與操作提示都隱藏 */
 body.touch-ui #hud {
-  top: max(16px, env(safe-area-inset-top));
-  left: max(18px, env(safe-area-inset-left));
+  top: max(14px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
   box-sizing: border-box;
-  max-width: calc(100vw - 156px);
-  padding: 9px 12px;
+  max-width: calc(100vw - 108px);
+  padding: 7px 10px;
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.45;
 }
+body.touch-ui #hud > b,
+body.touch-ui #hudHelp,
+body.touch-ui #hudTouchHelp { display: none !important; }
+body.touch-ui #hudbag {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+body.touch-ui #satwrap { margin-top: 5px; gap: 6px; font-size: 10.5px; }
+body.touch-ui #satbar { width: 82px; height: 8px; }
+
+/* 加成狀態移到右上角日晷下方，左上只留金幣／鑽石／飽食 */
+body.touch-ui #buffrow {
+  position: fixed;
+  top: calc(max(14px, env(safe-area-inset-top)) + 72px);
+  right: max(10px, env(safe-area-inset-right));
+  left: auto;
+  margin: 0;
+  max-width: min(48vw, 200px);
+  justify-content: flex-end;
+  z-index: 11;
+  pointer-events: none;
+}
+body.touch-ui #buffrow .buff { font-size: 9.5px; padding: 1px 5px; }
+
+/* 右上日晷縮小一半 */
 body.touch-ui #dial {
   top: max(14px, env(safe-area-inset-top));
   right: max(16px, env(safe-area-inset-right));
+  width: 66px;
+  height: 66px;
+  padding: 1px;
 }
+body.touch-ui #dial svg { display: block; width: 100%; height: 100%; }
 body.touch-ui #muteTag {
-  top: calc(max(14px, env(safe-area-inset-top)) + 140px);
-  right: max(22px, env(safe-area-inset-right));
+  top: calc(max(14px, env(safe-area-inset-top)) + 72px);
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 12;
+  font-size: 10px;
 }
 body.touch-ui #areaTag { top: max(14px, env(safe-area-inset-top)); }
-body.touch-ui #hudHelp { display: none; }
-#hudTouchHelp { display: none; }
-body.touch-ui #hudTouchHelp {
-  display: block;
-  margin-top: 3px;
-  font-size: 11px;
-  color: #557a88;
-}
-body.touch-ui #hudbag { margin-top: 5px; padding-top: 5px; font-size: 12px; }
-body.touch-ui #satbar { width: 96px; }
 body.touch-ui #quests {
   left: max(10px, env(safe-area-inset-left));
-  top: calc(env(safe-area-inset-top) + 104px);
+  top: calc(env(safe-area-inset-top) + 74px);
   bottom: auto;
   min-width: 0;
   max-width: min(52vw, 230px);
@@ -72,9 +106,9 @@ body.touch-ui #quests {
 body.touch-ui #quests b { font-size: 10px; margin-bottom: 3px; }
 body.touch-ui #questTip { display: none; }
 
-/* 提示與收穫卡不要被底部控制擋住 */
+/* 提示固定在控制列上方；收穫卡再疊在提示上方，兩者不重疊 */
 body.touch-ui #prompt {
-  bottom: calc(env(safe-area-inset-bottom) + var(--touch-btn) + var(--touch-btn) + var(--touch-action) + var(--touch-gap) + var(--touch-gap) + 26px);
+  bottom: var(--touch-prompt-bottom);
   z-index: 13;
   max-width: 86vw;
   white-space: normal;
@@ -84,14 +118,24 @@ body.touch-ui #prompt {
   pointer-events: none;
 }
 body.touch-ui #card {
-  right: max(12px, env(safe-area-inset-right));
-  bottom: calc(env(safe-area-inset-bottom) + var(--touch-btn) + var(--touch-btn) + var(--touch-action) + var(--touch-gap) + var(--touch-gap) + 24px);
-  z-index: 14;
-  min-width: 170px;
-  padding: 11px 14px;
+  left: 50%;
+  right: auto;
+  bottom: calc(var(--touch-prompt-bottom) + var(--touch-prompt-h) + 10px);
+  z-index: 12;
+  box-sizing: border-box;
+  width: min(78vw, 300px);
+  min-width: 0;
+  max-width: calc(100vw - 24px);
+  padding: 9px 12px;
+  border-radius: 12px;
+  transform: translate(-50%, 10px);
   pointer-events: none;
 }
-body.touch-ui #card .n { font-size: 17px; }
+body.touch-ui #card.on { transform: translate(-50%, 0); }
+body.touch-ui #card .k { font-size: 10px; }
+body.touch-ui #card .n { font-size: 16px; margin: 2px 0 4px; }
+body.touch-ui #card .m { font-size: 12px; line-height: 1.45; }
+body.touch-ui #card .r { margin-top: 6px; font-size: 10px; padding: 1px 7px; }
 
 /* 觸控層：本身不吃事件，只有搖桿與按鈕吃 */
 #touchControls {
@@ -146,21 +190,7 @@ body.touch-ui #card .n { font-size: 17px; }
   pointer-events: none;
   will-change: transform;
 }
-.touch-stick-label {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -18px;
-  text-align: center;
-  font-size: 10px;
-  letter-spacing: .04em;
-  color: rgba(13,58,74,.72);
-  text-shadow: 0 1px 0 rgba(255,255,255,.8);
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-/* 右側按鈕：2 欄 × 3 列，動作鈕最大 */
+/* 右側按鈕：下方互動／動作固定，上方四顆收納在抽屜裡 */
 #touchButtons {
   position: absolute;
   right: max(12px, env(safe-area-inset-right));
@@ -173,6 +203,42 @@ body.touch-ui #card .n { font-size: 17px; }
   justify-items: end;
   pointer-events: none;
 }
+#touchQuickMenu {
+  grid-column: 1 / span 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-columns: var(--touch-btn) var(--touch-btn);
+  grid-template-rows: var(--touch-btn) var(--touch-btn);
+  gap: var(--touch-gap);
+  align-items: end;
+  justify-items: end;
+  justify-content: end;
+  pointer-events: none;
+  transition: opacity .15s, transform .15s;
+  transform-origin: bottom right;
+}
+#touchQuickMenu .touch-btn { pointer-events: auto; }
+#touchButtons.quick-collapsed {
+  grid-template-rows: 0 0 var(--touch-action);
+  row-gap: 0;
+}
+#touchButtons.quick-collapsed #touchQuickMenu {
+  display: none;
+}
+#touchQuickToggle {
+  position: absolute;
+  right: 0;
+  top: calc(0px - var(--touch-toggle-h) - var(--touch-gap));
+  width: var(--touch-btn);
+  height: var(--touch-toggle-h);
+  border-radius: 999px;
+  color: #2b5b6d;
+  background: rgba(255,250,240,.82);
+  box-shadow: 0 4px 12px rgba(13,58,74,.16);
+  font-size: 15px;
+  z-index: 1;
+}
+#touchQuickToggle:active { background: #ffe9bd; }
 .touch-btn {
   pointer-events: auto;
   touch-action: none;
@@ -263,7 +329,8 @@ body.touch-ui #card .n { font-size: 17px; }
 
 /* 小螢幕／橫向：縮小控制項，避免遮住遊戲 */
 @media (max-width: 380px) {
-  body.touch-ui #dial { transform: scale(.84); transform-origin: top right; }
+  body.touch-ui #hud { max-width: calc(100vw - 96px); }
+  body.touch-ui #card { width: min(84vw, 280px); }
 }
 @media (max-height: 520px) {
   body.touch-ui {
@@ -271,10 +338,28 @@ body.touch-ui #card .n { font-size: 17px; }
     --touch-action: 58px;
     --touch-stick: 92px;
     --touch-gap: 6px;
+    --touch-bottom: max(10px, env(safe-area-inset-bottom));
+    --touch-toggle-h: 30px;
   }
   body.touch-ui #hud { padding: 7px 10px; font-size: 11px; line-height: 1.45; }
   body.touch-ui #quests { top: calc(env(safe-area-inset-top) + 82px); font-size: 10px; max-width: 42vw; }
   body.touch-ui #prompt { max-width: 58vw; font-size: 12px; padding: 7px 12px; }
+  body.touch-ui #card { width: min(74vw, 260px); padding: 6px 10px; }
+  body.touch-ui #card .n { font-size: 14.5px; margin: 1px 0 3px; }
+  body.touch-ui #card .r { margin-top: 4px; }
+  body.touch-ui #card .m {
+    font-size: 10.5px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.touch-ui #card .r {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   #touchStick { bottom: max(10px, env(safe-area-inset-bottom)); }
   #touchButtons { bottom: max(10px, env(safe-area-inset-bottom)); }
   #touchPanelClose {

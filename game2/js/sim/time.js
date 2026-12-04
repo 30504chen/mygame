@@ -631,9 +631,18 @@ const elPrompt = document.getElementById('prompt');
 const elBang = document.getElementById('bang');
 const elCard = document.getElementById('card');
 
+let _promptText = null, _promptClass = null;
 function setPrompt(text, cls) {
+  const nextClass = cls || '';
+  /* updateFishing() 每幀都會呼叫；文字沒變就不重寫 DOM，避免手機上反覆 reflow。 */
+  if (text === _promptText && nextClass === _promptClass) return;
+  _promptText = text;
+  _promptClass = nextClass;
   elPrompt.textContent = text;
-  elPrompt.className = cls || '';
+  elPrompt.className = nextClass;
+  if (window.__islandTouch && window.__islandTouch.syncPromptHeight) {
+    window.__islandTouch.syncPromptHeight();
+  }
 }
 
 function placeCyl(mesh, a, b) {
