@@ -55,6 +55,24 @@ npx http-server . -p 8080
 https://<你的帳號>.github.io/<repo>/island3d.html
 ```
 
+## 安裝成 PWA（可加到桌面／離線遊玩）
+
+本專案已加入 PWA 支援：
+
+- `manifest.json`：App 名稱、圖示、啟動網址、standalone 顯示模式
+- `sw.js`：Service Worker，快取遊戲程式與模型，第二次開啟後可離線遊玩
+- `js/pwa.js`：註冊 Service Worker，並在瀏覽器支援時顯示「安裝 App」按鈕
+- `icons/`：192、512、maskable 與 Apple Touch Icon
+
+### 安裝方式
+
+- **Chrome / Edge（電腦或 Android）**：用 `https://` 或 `http://localhost` 開啟遊戲，點網址列右側的安裝圖示，或按頁面上方出現的「安裝 App」。
+- **iPhone / iPad（Safari）**：開啟遊戲後按「分享」→「加入主畫面」。
+- **離線遊玩**：第一次開啟並載入完成後，Service Worker 會快取程式與模型；之後即使沒有網路也能從桌面開啟。
+
+> PWA 的 Service Worker 只能在 `https://` 或 `localhost` 下運作，直接雙擊 `island3d.html`（`file://`）不會啟用離線快取。
+> 更新遊戲檔案後，請把 `sw.js` 開頭的 `VERSION` 加一，讓舊快取自動淘汰。
+
 ## 操作
 
 | 按鍵 | 功能 |
@@ -80,11 +98,15 @@ https://<你的帳號>.github.io/<repo>/island3d.html
 
 ```
 island3d.html        入口
+manifest.json         PWA App 設定
+sw.js                 Service Worker（離線快取）
+icons/                PWA／Apple Touch 圖示
 css/                  樣式
 js/core/              場景、世界、存檔
 js/actors/            角色、商人、自然素材
 js/mine/              礦坑場景、挖掘邏輯
 js/sim/               時間、釣魚、背包、採集、料理、合成、任務
+js/pwa.js             PWA 註冊與安裝提示
 lib/                  three.js（UMD）＋ GLTFLoader
 assets/               模型（GLB/GLTF）與貼圖
 serve.ps1             本機靜態伺服器

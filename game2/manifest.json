@@ -1,0 +1,41 @@
+{
+  "name": "海島 3D — 島上生活",
+  "short_name": "海島3D",
+  "description": "釣魚、料理、採集、礦坑與島上生活的 3D 休閒遊戲。",
+  "lang": "zh-Hant",
+  "start_url": "./island3d.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d3a4a",
+  "theme_color": "#2b5b6d",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "開始遊戲",
+      "short_name": "開始",
+      "description": "直接進入海島 3D",
+      "url": "./island3d.html"
+    }
+  ]
+}
