@@ -106,7 +106,7 @@ body.touch-ui #quests {
 body.touch-ui #quests b { font-size: 10px; margin-bottom: 3px; }
 body.touch-ui #questTip { display: none; }
 
-/* 提示固定在控制列上方；收穫卡再疊在提示上方，兩者不重疊 */
+/* 提示固定在控制列上方；收穫卡放在提示區塊右上方，並依抽屜開合調整可用高度 */
 body.touch-ui #prompt {
   bottom: var(--touch-prompt-bottom);
   z-index: 13;
@@ -118,20 +118,22 @@ body.touch-ui #prompt {
   pointer-events: none;
 }
 body.touch-ui #card {
-  left: 50%;
-  right: auto;
+  left: auto;
+  right: var(--touch-card-right, max(12px, env(safe-area-inset-right)));
   bottom: calc(var(--touch-prompt-bottom) + var(--touch-prompt-h) + 10px);
   z-index: 12;
   box-sizing: border-box;
-  width: min(78vw, 300px);
+  width: min(68vw, 300px);
   min-width: 0;
   max-width: calc(100vw - 24px);
+  max-height: var(--touch-card-max-h, calc(100vh - var(--touch-prompt-bottom) - var(--touch-prompt-h) - 22px));
+  overflow: hidden;
   padding: 9px 12px;
   border-radius: 12px;
-  transform: translate(-50%, 10px);
+  transform: translateY(10px);
   pointer-events: none;
 }
-body.touch-ui #card.on { transform: translate(-50%, 0); }
+body.touch-ui #card.on { transform: translateY(0); }
 body.touch-ui #card .k { font-size: 10px; }
 body.touch-ui #card .n { font-size: 16px; margin: 2px 0 4px; }
 body.touch-ui #card .m { font-size: 12px; line-height: 1.45; }
@@ -330,7 +332,7 @@ body.touch-ui #card .r { margin-top: 6px; font-size: 10px; padding: 1px 7px; }
 /* 小螢幕／橫向：縮小控制項，避免遮住遊戲 */
 @media (max-width: 380px) {
   body.touch-ui #hud { max-width: calc(100vw - 96px); }
-  body.touch-ui #card { width: min(84vw, 280px); }
+  body.touch-ui #card { width: min(68vw, 280px); }
 }
 @media (max-height: 520px) {
   body.touch-ui {
@@ -354,6 +356,8 @@ body.touch-ui #card .r { margin-top: 6px; font-size: 10px; padding: 1px 7px; }
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* 橫向且抽屜展開時垂直空間較少，收掉描述行，讓卡片高度自動縮小。 */
+  body.touch-ui:not(.touch-quick-collapsed) #card .m { display: none; }
   body.touch-ui #card .r {
     max-width: 100%;
     white-space: nowrap;
@@ -368,6 +372,13 @@ body.touch-ui #card .r { margin-top: 6px; font-size: 10px; padding: 1px 7px; }
     height: 34px;
     font-size: 16px;
   }
+}
+@media (max-height: 340px) {
+  body.touch-ui #prompt { font-size: 11.5px; padding: 6px 10px; }
+  body.touch-ui #card { padding: 5px 9px; }
+  body.touch-ui:not(.touch-quick-collapsed) #card .m,
+  body.touch-ui:not(.touch-quick-collapsed) #card .r { display: none; }
+  body.touch-ui:not(.touch-quick-collapsed) #card .n { font-size: 13px; margin: 0; }
 }
 
 /* 非觸控模式不顯示觸控層（給 ?touch=0 或除錯用） */

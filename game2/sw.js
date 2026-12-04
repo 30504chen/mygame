@@ -1,6 +1,6 @@
 /* sw.js — 海島 3D PWA Service Worker
    更新檔案內容後，請把 VERSION 加一，讓舊快取自動淘汰。 */
-const VERSION = 'island3d-pwa-v3';
+const VERSION = 'island3d-pwa-v4';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 

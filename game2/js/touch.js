@@ -62,7 +62,7 @@
     '    <button type="button" class="touch-btn touch-btn-dex" data-code="KeyB" aria-label="圖鑑">圖鑑</button>',
     '  </div>',
     '  <button type="button" id="touchQuickToggle" class="touch-btn touch-btn-menu" aria-label="收納音效背包圖鑑選單" aria-expanded="true">▾</button>',
-    '  <button type="button" class="touch-btn touch-btn-interact" data-code="KeyE" aria-label="互動">互動</button>',
+    '  <button type="button" class="touch-btn touch-btn-interact" data-code="KeyE" aria-label="互動">E</button>',
     '  <button type="button" class="touch-btn touch-btn-action" data-code="Space" aria-label="動作／拋竿／收線">動作</button>',
     '</div>'
   ].join('');
@@ -280,12 +280,22 @@
   }
   syncPanelState();
 
-  /* 提示高度會隨文字換行改變；收穫卡固定在提示上方，避免遮住提示。 */
+  /* 提示高度會隨文字換行改變；收穫卡貼齊提示右上方，並依抽屜開合調整可用高度。 */
   var promptEl = document.getElementById('prompt');
+  var cardEl = document.getElementById('card');
   function syncPromptHeight() {
     if (!promptEl) return;
-    var h = Math.round(promptEl.getBoundingClientRect().height);
+    var promptRect = promptEl.getBoundingClientRect();
+    var h = Math.round(promptRect.height);
     if (h > 0) document.body.style.setProperty('--touch-prompt-h', h + 'px');
+    if (!cardEl) return;
+    var margin = 12;
+    var cardW = Math.round(cardEl.getBoundingClientRect().width) || Math.min(window.innerWidth * 0.78, 300);
+    var right = Math.round(window.innerWidth - promptRect.right);
+    var maxRight = Math.max(margin, Math.round(window.innerWidth - cardW - margin));
+    right = Math.min(Math.max(margin, right), maxRight);
+    document.body.style.setProperty('--touch-card-right', right + 'px');
+    document.body.style.setProperty('--touch-card-max-h', Math.max(58, Math.round(promptRect.top - 22)) + 'px');
   }
   window.addEventListener('resize', syncPromptHeight);
   window.addEventListener('orientationchange', syncPromptHeight);
