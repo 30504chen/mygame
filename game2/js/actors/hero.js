@@ -28,6 +28,15 @@ const heroPos = new THREE.Vector3(0, 0, 6);
 let heroYaw = Math.PI * 0.25;
 let ready3d = false;
 
+/* 模型可能比後面的 script 更早載入（尤其 PWA 快取更新時），
+   等遊戲函式都定義好再執行，避免載入畫面卡住。 */
+function whenGameReady(fn, tries) {
+  tries = tries || 0;
+  if (typeof loadGame === 'function' && typeof buildChopTrees === 'function') { fn(); return; }
+  if (tries > 200) { console.warn('game scripts not ready'); return; }
+  setTimeout(() => whenGameReady(fn, tries + 1), 50);
+}
+
 const FIXED_DT = (function () {
   const v = parseFloat(new URLSearchParams(location.search).get('fixdt'));
   return (v > 0 && v < 0.2) ? v : 0;
@@ -133,6 +142,11 @@ loader.load('./assets/Rogue.glb', gltf => {
   let pending = SPECIES.length;
   const done = () => {
     if (--pending === 0) {
+      if (typeof loadGame !== 'function' || typeof buildChopTrees !== 'function') {
+        pending = 1;
+        whenGameReady(done);
+        return;
+      }
       flushMerged();
       ready3d = true;
       loadGame();
@@ -261,6 +275,6 @@ loader.load('./assets/Mage.glb', gltf => {
 /* 可砍的樹：同一個模型複製 8 棵 */
 loader.load('./assets/nature/CommonTree_1.gltf', g => {
   normalizeToHeight(g.scene, 5.2);
-  buildChopTrees(g.scene);
+  whenGameReady(() => buildChopTrees(g.scene));
 }, undefined, err => console.warn('tree proto load fail', err));
 
