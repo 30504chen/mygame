@@ -588,9 +588,11 @@ function updateHudCounters() {
   const d = document.getElementById('hudDiamond'); if (d) d.textContent = diamond;
 }
 function updateDiamondHud() {
+  const hudD = document.getElementById('hudDiamond'); if (hudD) hudD.textContent = diamond;
   const invD = document.getElementById('invDiamond'); if (invD) invD.textContent = diamond;
   const shopD = document.getElementById('shopDiamond'); if (shopD) shopD.textContent = diamond;
   const chestD = document.getElementById('chestDiamond'); if (chestD) chestD.textContent = diamond;
+  const mineralD = document.getElementById('mineralDiamond'); if (mineralD) mineralD.textContent = diamond;
 }
 
 /* 夜晚降臨藥：使用後遊戲時間直接跳到夜晚，之後時間正常流逝 */

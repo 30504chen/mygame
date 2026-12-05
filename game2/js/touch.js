@@ -280,6 +280,103 @@
   }
   syncPanelState();
 
+  /* ---------- 背包／倉庫物品長按顯示名稱 ---------- */
+  var itemTip = document.createElement('div');
+  itemTip.id = 'touchItemTip';
+  document.body.appendChild(itemTip);
+  var pressTimer = null, tipTimer = null, pressSlot = null;
+  var pressX = 0, pressY = 0, pressMoved = false, suppressSlotClick = false;
+
+  function itemSlotFrom(target) {
+    var el = target;
+    while (el && el !== document.body) {
+      if (el.classList && el.classList.contains('slot') && el.getAttribute('data-name') &&
+          el.closest && el.closest('.panel')) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  function hideItemTip() {
+    itemTip.classList.remove('on');
+  }
+
+  function showItemTip(name, x, y) {
+    if (!name) return;
+    itemTip.textContent = name;
+    itemTip.classList.add('on');
+    var pad = 8;
+    var w = itemTip.offsetWidth, h = itemTip.offsetHeight;
+    var left = Math.min(Math.max(x, w / 2 + pad), window.innerWidth - w / 2 - pad);
+    var top = Math.max(y - 14, h + pad);
+    itemTip.style.left = Math.round(left) + 'px';
+    itemTip.style.top = Math.round(top) + 'px';
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(hideItemTip, 1600);
+  }
+
+  function clearPressTimer() {
+    if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return;
+    suppressSlotClick = false;
+    hideItemTip();
+    var slot = itemSlotFrom(e.target);
+    if (!slot) return;
+    pressSlot = slot;
+    pressX = e.clientX;
+    pressY = e.clientY;
+    pressMoved = false;
+    clearPressTimer();
+    pressTimer = setTimeout(function () {
+      pressTimer = null;
+      if (!pressSlot || pressMoved) return;
+      suppressSlotClick = true;
+      showItemTip(pressSlot.getAttribute('data-name') || '', pressX, pressY);
+      hapticTap();
+    }, 480);
+  }, true);
+
+  document.addEventListener('pointermove', function (e) {
+    if (!pressSlot) return;
+    if (Math.abs(e.clientX - pressX) > 10 || Math.abs(e.clientY - pressY) > 10) {
+      pressMoved = true;
+      clearPressTimer();
+      pressSlot = null;
+      hideItemTip();
+    }
+  }, true);
+
+  document.addEventListener('pointerup', function () {
+    clearPressTimer();
+    pressSlot = null;
+    if (itemTip.classList.contains('on')) {
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(hideItemTip, 1400);
+    }
+  }, true);
+
+  document.addEventListener('pointercancel', function () {
+    clearPressTimer();
+    pressSlot = null;
+    hideItemTip();
+  }, true);
+
+  /* 長按後不要讓同一次手勢觸發格子的食用／使用／移動。 */
+  document.addEventListener('click', function (e) {
+    if (!suppressSlotClick) return;
+    suppressSlotClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  document.addEventListener('scroll', hideItemTip, true);
+  document.addEventListener('contextmenu', function (e) {
+    if (itemSlotFrom(e.target)) e.preventDefault();
+  }, true);
+
   /* 提示高度會隨文字換行改變；收穫卡貼齊提示右上方，並依抽屜開合調整可用高度。 */
   var promptEl = document.getElementById('prompt');
   var cardEl = document.getElementById('card');
@@ -287,7 +384,7 @@
     if (!promptEl) return;
     var promptRect = promptEl.getBoundingClientRect();
     var h = Math.round(promptRect.height);
-    if (h > 0) document.body.style.setProperty('--touch-prompt-h', h + 'px');
+    if (h >= 0) document.body.style.setProperty('--touch-prompt-h', h + 'px');
     if (!cardEl) return;
     var margin = 12;
     var cardW = Math.round(cardEl.getBoundingClientRect().width) || Math.min(window.innerWidth * 0.78, 300);

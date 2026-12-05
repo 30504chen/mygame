@@ -758,8 +758,9 @@ function areaInteract(t) {
 function areaPrompt(near) {
   if (mineFlash > 0) return;
   if (near) { setPrompt(near.label, ''); return; }
-  if (AREA === 'mine') setPrompt('按 E 挖礦（需要鎬子）　WASD 走動', '');
-  else if (AREA === 'cabin') setPrompt('左邊礦坑入口與合成台，右邊休息區、交換機、礦物倉庫', '');
+  var touchUi = document.body.classList.contains('touch-ui');
+  if (AREA === 'mine') setPrompt(touchUi ? '按 E 挖礦（需要鎬子）' : '按 E 挖礦（需要鎬子）　WASD 走動', '');
+  else if (AREA === 'cabin') setPrompt(touchUi ? '' : '左邊礦坑入口與合成台，右邊休息區、交換機、礦物倉庫', '');
 }
 
 function syncCameraToHero() {

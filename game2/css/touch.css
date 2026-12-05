@@ -26,6 +26,14 @@ body.touch-ui.touch-quick-collapsed {
 /* 桌機不顯示觸控提示；手機版另外用 body.touch-ui 的規則隱藏。 */
 #hudTouchHelp { display: none; }
 
+/* 手機沒有鍵盤，面板標題只保留 E 提示；I／B 的關閉提示隱藏。 */
+body.touch-ui .keyhint-i,
+body.touch-ui .keyhint-b { display: none; }
+/* 小屋等沒有提示的區域，不要留下空白提示膠囊。 */
+body.touch-ui #prompt:empty { display: none; }
+/* 長按物品顯示名稱時，避免瀏覽器跳出選取／放大鏡。 */
+body.touch-ui .panel .slot { -webkit-touch-callout: none; }
+
 body.touch-ui #load { z-index: 100; }
 body.touch-ui #scene,
 body.touch-ui #scene canvas { touch-action: none; }
@@ -138,6 +146,32 @@ body.touch-ui #card .k { font-size: 10px; }
 body.touch-ui #card .n { font-size: 16px; margin: 2px 0 4px; }
 body.touch-ui #card .m { font-size: 12px; line-height: 1.45; }
 body.touch-ui #card .r { margin-top: 6px; font-size: 10px; padding: 1px 7px; }
+
+/* 長按背包物品時顯示的名稱提示 */
+body.touch-ui #touchItemTip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 120;
+  max-width: min(70vw, 240px);
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: rgba(12, 42, 54, .94);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+  transform: translate(-50%, -100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+body.touch-ui #touchItemTip.on { opacity: 1; visibility: visible; }
 
 /* 觸控層：本身不吃事件，只有搖桿與按鈕吃 */
 #touchControls {

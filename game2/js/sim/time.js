@@ -619,6 +619,10 @@ const SHAKE_RARITY = { '常見': [8, 0.5], '少見': [14, 0.7], '稀有': [22, 1
 function haptic(ms) {
   try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(ms); } catch (e) { }
 }
+/* 釣魚回饋用較長、分段式的震動；手機上比單次短震更容易感覺到。 */
+function hapticFish(pattern) {
+  try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(pattern); } catch (e) { }
+}
 function shakeScreen(px, dur) {
   const wpp = VIEW_H / Math.max(240, window.innerHeight);
   fish.shake = px * wpp;
@@ -711,16 +715,16 @@ function doAction() {
     elCard.classList.remove('on', 'r0', 'r1', 'r2', 'r3');
     setPrompt('拋竿…', '');
     sndCast();
-    haptic(30);
+    hapticFish([35, 25, 45]);
     questDone('cast');
   } else if (fish.state === 'waiting') {
     /* 提早收竿 */
     endFishing('收竿。');
-    haptic(20);
+    hapticFish(35);
   } else if (fish.state === 'caught') {
     /* 點擊跳過漁獲卡片 */
     endFishing('點一下拋竿');
-    haptic(20);
+    hapticFish(30);
   } else if (fish.state === 'biting') {
     /* 鑽石與魚二選一：鑽石 1/10 起算，特殊釣竿／鑽石加成料理可疊加 */
     const diaChance = Math.min(1, fishingDiaChance());
@@ -732,9 +736,7 @@ function doAction() {
     line.visible = false;
     if (diamondGot) {
       diamond++;
-      const invD = document.getElementById('invDiamond'); if (invD) invD.textContent = diamond;
-      const shopD = document.getElementById('shopDiamond'); if (shopD) shopD.textContent = diamond;
-      const chestD = document.getElementById('chestDiamond'); if (chestD) chestD.textContent = diamond;
+      if (typeof updateDiamondHud === 'function') updateDiamondHud();
       fish.fish = { name: '鑽石', rarity: '傳說', price: 0, size: 0, weight: '0' };
       elCard.querySelector('.n').textContent = '鑽石';
       elCard.querySelector('.m').innerHTML = '閃閃發光的鑽石';
@@ -742,7 +744,7 @@ function doAction() {
       elCard.className = 'on r1';
       setPrompt('鑽石！點一下繼續', 'good');
       sndCatch();
-      haptic(160);
+      hapticFish([90, 45, 90, 45, 220]);
       burstSplash(fish.bobberPos.x, 0.12, fish.bobberPos.z, 0.5);
       return;
     }
@@ -772,7 +774,7 @@ function doAction() {
       applyCard(pick);
       setPrompt('釣到卡片：' + pick.name + '　點一下繼續', 'good');
       sndCatch();
-      haptic(160);
+      hapticFish([90, 45, 90, 45, 220]);
       return;
     }
     const rr = RARITY[pick.rarity];
@@ -792,7 +794,7 @@ function doAction() {
 
     startFishJump(fish.bobberPos.x, fish.bobberPos.z, RARITY[pick.rarity].color, pick.rarity, pick.name);
     sndCatch();
-    haptic(100 + sk[0] * 2);
+    hapticFish([80, 35, 120 + Math.min(100, sk[0] * 4)]);
   }
 }
 
@@ -874,7 +876,7 @@ function updateFishing(dt) {
       shakeScreen(8, 0.5);
       elBang.classList.add('on');
       sndBite();
-      haptic(120);
+      hapticFish([90, 45, 140, 45, 90]);
       setPrompt('現在！點一下拉竿', 'alert');
     }
   } else if (fish.state === 'biting') {
@@ -888,7 +890,7 @@ function updateFishing(dt) {
       bobber.visible = false;
       line.visible = false;
       setPrompt('跑掉了…', 'bad');
-      haptic(200);
+      hapticFish([120, 60, 180]);
     }
   } else if (fish.state === 'caught' || fish.state === 'escaped') {
     fish.t += dt;
