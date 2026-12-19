@@ -5,6 +5,13 @@
   var standalone = window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
 
+  /* 頁面上的「安裝 App」只在手機／平板顯示；電腦版改用瀏覽器網址列的安裝圖示。 */
+  function isMobileInstallTarget() {
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+    return !!(window.matchMedia && window.matchMedia('(pointer: coarse) and (hover: none)').matches);
+  }
+
   var canRegister = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
 
@@ -97,7 +104,7 @@
   window.addEventListener('beforeinstallprompt', function (event) {
     event.preventDefault();
     installPrompt = event;
-    if (!standalone) {
+    if (!standalone && isMobileInstallTarget()) {
       if (!btn.parentNode) document.body.appendChild(btn);
       btn.style.display = 'block';
     }

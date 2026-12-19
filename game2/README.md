@@ -61,12 +61,13 @@ https://<你的帳號>.github.io/<repo>/island3d.html
 
 - `manifest.json`：App 名稱、圖示、啟動網址、standalone 顯示模式
 - `sw.js`：Service Worker，快取遊戲程式與模型，第二次開啟後可離線遊玩
-- `js/pwa.js`：註冊 Service Worker，並在瀏覽器支援時顯示「安裝 App」按鈕
+- `js/pwa.js`：註冊 Service Worker，並在手機／平板支援時顯示「安裝 App」按鈕（電腦版不顯示頁面按鈕）
 - `icons/`：192、512、maskable 與 Apple Touch Icon
 
 ### 安裝方式
 
-- **Chrome / Edge（電腦或 Android）**：用 `https://` 或 `http://localhost` 開啟遊戲，點網址列右側的安裝圖示，或按頁面上方出現的「安裝 App」。
+- **Chrome / Edge（Android／手機平板）**：用 `https://` 或 `http://localhost` 開啟遊戲，點網址列右側的安裝圖示，或按頁面上方出現的「安裝 App」。
+- **Chrome / Edge（電腦）**：不顯示頁面上的「安裝 App」按鈕；可點網址列右側的安裝圖示安裝。
 - **iPhone / iPad（Safari）**：開啟遊戲後按「分享」→「加入主畫面」。
 - **離線遊玩**：第一次開啟並載入完成後，Service Worker 會快取程式與模型；之後即使沒有網路也能從桌面開啟。
 
