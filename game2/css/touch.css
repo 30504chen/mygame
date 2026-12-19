@@ -13,14 +13,13 @@ body.touch-ui {
   --touch-gap: clamp(6px, 1.6vw, 10px);
   --touch-bottom: max(16px, env(safe-area-inset-bottom));
   --touch-toggle-h: 32px;
-  --touch-prompt-h: 34px;
-  --touch-prompt-bottom: calc(var(--touch-bottom) + var(--touch-btn) + var(--touch-btn) + var(--touch-action) + var(--touch-gap) + var(--touch-gap) + var(--touch-toggle-h) + var(--touch-gap) + 12px);
+  --touch-stick-left: max(14px, env(safe-area-inset-left));
+  --touch-controls-right: max(12px, env(safe-area-inset-right));
+  --touch-controls-width: calc(var(--touch-btn) + var(--touch-gap) + var(--touch-action));
+  --touch-prompt-edge: 4px;
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-}
-body.touch-ui.touch-quick-collapsed {
-  --touch-prompt-bottom: calc(var(--touch-bottom) + var(--touch-action) + var(--touch-toggle-h) + var(--touch-gap) + var(--touch-gap) + 12px);
 }
 
 /* 桌機不顯示觸控提示；手機版另外用 body.touch-ui 的規則隱藏。 */
@@ -114,34 +113,49 @@ body.touch-ui #quests {
 body.touch-ui #quests b { font-size: 10px; margin-bottom: 3px; }
 body.touch-ui #questTip { display: none; }
 
-/* 提示固定在控制列上方；收穫卡放在提示區塊右上方，並依抽屜開合調整可用高度 */
+/* 操作提示放在搖桿與右側按鈕之間的底部留白帶，垂直對齊搖桿中心。
+   收穫卡貼右側中下方；右下選單展開時卡片讓位，避免遮住按鈕。 */
 body.touch-ui #prompt {
-  bottom: var(--touch-prompt-bottom);
+  left: calc(var(--touch-stick-left) + var(--touch-stick) + var(--touch-prompt-edge));
+  right: calc(var(--touch-controls-right) + var(--touch-controls-width) + var(--touch-prompt-edge));
+  bottom: calc(var(--touch-bottom) + var(--touch-stick) / 2);
   z-index: 13;
-  max-width: 86vw;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100vw - var(--touch-stick-left) - var(--touch-stick) - var(--touch-controls-right) - var(--touch-controls-width) - var(--touch-prompt-edge) - var(--touch-prompt-edge));
+  margin-left: auto;
+  margin-right: auto;
+  transform: translateY(50%);
   white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   text-align: center;
-  font-size: 13px;
-  padding: 8px 14px;
+  font-size: clamp(11px, 3.2vw, 13px);
+  line-height: 1.35;
+  padding: 6px 9px;
+  border-radius: 14px;
   pointer-events: none;
 }
 body.touch-ui #card {
   left: auto;
-  right: var(--touch-card-right, max(12px, env(safe-area-inset-right)));
-  bottom: calc(var(--touch-prompt-bottom) + var(--touch-prompt-h) + 10px);
+  right: max(10px, env(safe-area-inset-right));
+  top: 50%;
+  bottom: auto;
   z-index: 12;
   box-sizing: border-box;
-  width: min(68vw, 300px);
+  width: min(54vw, 260px);
   min-width: 0;
-  max-width: calc(100vw - 24px);
-  max-height: var(--touch-card-max-h, calc(100vh - var(--touch-prompt-bottom) - var(--touch-prompt-h) - 22px));
+  max-width: calc(100vw - 20px);
+  max-height: min(20vh, calc(50vh - var(--touch-bottom) - var(--touch-action) - var(--touch-toggle-h) - var(--touch-gap) - 4px));
   overflow: hidden;
   padding: 9px 12px;
   border-radius: 12px;
-  transform: translateY(10px);
+  transform: translateX(10px);
   pointer-events: none;
 }
-body.touch-ui #card.on { transform: translateY(0); }
+body.touch-ui #card.on { transform: translateX(0); }
+/* 右下選單展開時收穫卡先讓位；卡片出現時若選單仍展開，touch.js 會自動收合選單。 */
+body.touch-ui:not(.touch-quick-collapsed) #card { display: none; }
 body.touch-ui #card .k { font-size: 10px; }
 body.touch-ui #card .n { font-size: 16px; margin: 2px 0 4px; }
 body.touch-ui #card .m { font-size: 12px; line-height: 1.45; }
@@ -366,7 +380,6 @@ body.touch-ui #touchItemTip.on { opacity: 1; visibility: visible; }
 /* 小螢幕／橫向：縮小控制項，避免遮住遊戲 */
 @media (max-width: 380px) {
   body.touch-ui #hud { max-width: calc(100vw - 96px); }
-  body.touch-ui #card { width: min(68vw, 280px); }
 }
 @media (max-height: 520px) {
   body.touch-ui {
@@ -379,8 +392,8 @@ body.touch-ui #touchItemTip.on { opacity: 1; visibility: visible; }
   }
   body.touch-ui #hud { padding: 7px 10px; font-size: 11px; line-height: 1.45; }
   body.touch-ui #quests { top: calc(env(safe-area-inset-top) + 82px); font-size: 10px; max-width: 42vw; }
-  body.touch-ui #prompt { max-width: 58vw; font-size: 12px; padding: 7px 12px; }
-  body.touch-ui #card { width: min(74vw, 260px); padding: 6px 10px; }
+  body.touch-ui #prompt { font-size: 12px; padding: 6px 9px; }
+  body.touch-ui #card { width: min(48vw, 260px); padding: 6px 10px; }
   body.touch-ui #card .n { font-size: 14.5px; margin: 1px 0 3px; }
   body.touch-ui #card .r { margin-top: 4px; }
   body.touch-ui #card .m {
@@ -390,8 +403,6 @@ body.touch-ui #touchItemTip.on { opacity: 1; visibility: visible; }
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* 橫向且抽屜展開時垂直空間較少，收掉描述行，讓卡片高度自動縮小。 */
-  body.touch-ui:not(.touch-quick-collapsed) #card .m { display: none; }
   body.touch-ui #card .r {
     max-width: 100%;
     white-space: nowrap;
@@ -408,11 +419,12 @@ body.touch-ui #touchItemTip.on { opacity: 1; visibility: visible; }
   }
 }
 @media (max-height: 340px) {
-  body.touch-ui #prompt { font-size: 11.5px; padding: 6px 10px; }
-  body.touch-ui #card { padding: 5px 9px; }
-  body.touch-ui:not(.touch-quick-collapsed) #card .m,
-  body.touch-ui:not(.touch-quick-collapsed) #card .r { display: none; }
-  body.touch-ui:not(.touch-quick-collapsed) #card .n { font-size: 13px; margin: 0; }
+  body.touch-ui #prompt { font-size: 11px; padding: 5px 8px; }
+  body.touch-ui #card { padding: 5px 8px; }
+  body.touch-ui #card .n { font-size: 13px; margin: 0; }
+  body.touch-ui #card .m { font-size: 10px; line-height: 1.25; }
+  /* 極矮螢幕收掉稀有度標籤，讓卡片仍落在右側中段且不碰到收納鈕。 */
+  body.touch-ui #card .r { display: none; }
 }
 
 /* 非觸控模式不顯示觸控層（給 ?touch=0 或除錯用） */

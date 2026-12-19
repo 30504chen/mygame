@@ -377,32 +377,25 @@
     if (itemSlotFrom(e.target)) e.preventDefault();
   }, true);
 
-  /* 提示高度會隨文字換行改變；收穫卡貼齊提示右上方，並依抽屜開合調整可用高度。 */
-  var promptEl = document.getElementById('prompt');
+  /* 提示與收穫卡已改由 CSS 依控制項尺寸與安全區定位；
+     保留 syncPromptHeight() 作為提示更新後的通知入口。 */
   var cardEl = document.getElementById('card');
-  function syncPromptHeight() {
-    if (!promptEl) return;
-    var promptRect = promptEl.getBoundingClientRect();
-    var h = Math.round(promptRect.height);
-    if (h >= 0) document.body.style.setProperty('--touch-prompt-h', h + 'px');
-    if (!cardEl) return;
-    var margin = 12;
-    var cardW = Math.round(cardEl.getBoundingClientRect().width) || Math.min(window.innerWidth * 0.78, 300);
-    var right = Math.round(window.innerWidth - promptRect.right);
-    var maxRight = Math.max(margin, Math.round(window.innerWidth - cardW - margin));
-    right = Math.min(Math.max(margin, right), maxRight);
-    document.body.style.setProperty('--touch-card-right', right + 'px');
-    document.body.style.setProperty('--touch-card-max-h', Math.max(58, Math.round(promptRect.top - 22)) + 'px');
+  function syncPromptHeight() {}
+
+  /* 收穫卡出現時若右下選單仍展開，自動收合選單讓卡片完整顯示；
+     玩家在卡片顯示期間手動展開選單時，CSS 會先讓卡片讓位，避免重疊。 */
+  function syncCardWithQuickMenu() {
+    if (!cardEl || !cardEl.classList.contains('on') || quickCollapsed) return;
+    quickCollapsed = true;
+    syncQuickState();
   }
-  window.addEventListener('resize', syncPromptHeight);
-  window.addEventListener('orientationchange', syncPromptHeight);
-  if (window.ResizeObserver) {
+  if (cardEl && window.MutationObserver) {
     try {
-      new ResizeObserver(syncPromptHeight).observe(promptEl);
+      new MutationObserver(syncCardWithQuickMenu).observe(cardEl, { attributes: true, attributeFilter: ['class'] });
     } catch (e) {}
   }
-  syncPromptHeight();
   syncQuickState();
+  syncCardWithQuickMenu();
 
   /* 任務面板自動排在 HUD 下方，避免不同螢幕高度或 buff 列出現時重疊。 */
   function syncQuestPosition() {
